@@ -41,6 +41,13 @@ class SQLiteRepository:
                         CHECK (role IN ('user', 'admin'))
                 );
 
+                CREATE TABLE IF NOT EXISTS user_credentials (
+                    user_id TEXT PRIMARY KEY NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    FOREIGN KEY (user_id)
+                    REFERENCES users(id) ON DELETE CASCADE
+                );
+
                 CREATE TABLE IF NOT EXISTS documents (
                     id TEXT PRIMARY KEY NOT NULL,
                     owner_id TEXT NOT NULL,
@@ -140,3 +147,58 @@ class SQLiteRepository:
             DocumentRecord.model_validate(dict(row))
             for row in rows
         ]
+
+    def add_user_with_credentials(
+        self,
+        user: UserRecord,
+        password_hash: str,
+    ) -> None:
+        """Store a user and credentials atomically."""
+
+        with self._connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO users (id, username, role)
+                VALUES (?, ?, ?)
+                """,
+                (str(user.id), user.username, user.role.value),
+            )
+
+            connection.execute(
+                """
+                INSERT INTO user_credentials
+                (user_id, password_hash)
+                VALUES (?, ?)
+                """,
+                (str(user.id), password_hash),
+            )
+
+    def get_user_credentials(
+        self,
+        username: str,
+    ) -> tuple[UserRecord, str] | None:
+        """Retrieve user information and its stored password hash."""
+
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT users.id, users.username, users.role,
+                       user_credentials.password_hash
+                FROM users
+                INNER JOIN user_credentials
+                    ON users.id = user_credentials.user_id
+                WHERE users.username = ?
+                """,
+                (username,),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        user = UserRecord(
+            id=row["id"],
+            username=row["username"],
+            role=row["role"],
+        )
+
+        return user, row["password_hash"]

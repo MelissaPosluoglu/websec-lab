@@ -18,11 +18,35 @@ controlled local environment.
 
 ## Current Implementation
 
+### Web Application
+
 - Modular FastAPI application architecture
 - Application factory pattern
 - Health monitoring endpoint
 - Interactive OpenAPI documentation
-- Automated API tests
+
+### Data Layer
+
+- Pydantic-based input validation
+- User and document data models
+- SQLite persistence
+- Parameterized SQL queries
+- Foreign key constraints
+- Owner-scoped document retrieval
+
+### Authentication Foundations
+
+- Argon2id password hashing
+- Password verification
+- Separate credential storage
+- Validated user registration
+- Transactional account creation
+
+### Quality Assurance
+
+- Automated unit and integration tests
+- Security-related input validation tests
+- Database integrity and transaction tests
 
 ## Technology Stack
 
@@ -33,6 +57,9 @@ controlled local environment.
 | Uvicorn | ASGI web server |
 | Pytest | Automated testing |
 | HTTPX2 | HTTP-based API testing |
+| Pydantic | Data modeling and input validation |
+| SQLite | Persistent storage and data integrity |
+| Argon2-cffi | Password hashing and verification |
 
 ## Getting Started
 

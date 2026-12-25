@@ -6,6 +6,8 @@ from pydantic import (
     AwareDatetime,
     BaseModel,
     ConfigDict,
+    Field,
+    SecretStr,
     StringConstraints,
 )
 
@@ -56,3 +58,15 @@ class DocumentRecord(DocumentCreate):
     id: UUID
     owner_id: UUID
     created_at: AwareDatetime
+
+
+class UserRegistration(BaseModel):
+    """Validated input for creating a user account."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    username: Username
+    password: SecretStr = Field(
+        min_length=15,
+        max_length=128,
+    )
