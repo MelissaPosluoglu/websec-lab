@@ -2,10 +2,10 @@ from fastapi import FastAPI
 
 
 def create_app() -> FastAPI:
-    """Create and configure the VulnScope lab application."""
+    """Create and configure the websec-lab application."""
 
     app = FastAPI(
-        title="VulnScope Lab",
+        title="websec-lab",
         description="Controlled web application security assessment environment.",
         version="0.1.0",
     )
@@ -15,7 +15,7 @@ def create_app() -> FastAPI:
         """Return the current application health status."""
 
         return {
-            "service": "vulnscope-lab",
+            "service": "websec-lab",
             "status": "ok",
         }
 

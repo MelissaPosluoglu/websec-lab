@@ -1,8 +1,8 @@
-# VulnScope
+# websec-lab
 
 **Web Application Security Assessment Lab**
 
-VulnScope is a Python-based application security engineering
+websec-lab is a Python-based application security engineering
 project focused on systematic vulnerability assessment,
 security testing, and remediation validation within a
 controlled local environment.
@@ -48,7 +48,7 @@ Activate the virtual environment before installing dependencies.
 ### Run the Lab
 
 ```bash
-python -m uvicorn vulnscope.lab.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn websec_lab.lab.main:app --host 127.0.0.1 --port 8000
 ```
 
 Interactive API documentation:

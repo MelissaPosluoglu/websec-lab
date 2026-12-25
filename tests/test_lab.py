@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from vulnscope.lab.main import create_app
+from websec_lab.lab.main import create_app
 
 
 def test_health_endpoint():
@@ -9,7 +9,7 @@ def test_health_endpoint():
 
         assert response.status_code == 200
         assert response.json() == {
-            "service": "vulnscope-lab",
+            "service": "websec-lab",
             "status": "ok",
         }
 
