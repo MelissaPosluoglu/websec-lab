@@ -270,3 +270,21 @@ class SQLiteRepository:
             )
 
             return cursor.rowcount == 1
+
+
+    def get_statistics(self) -> dict[str, int]:
+        """Retrieve aggregate lab statistics."""
+
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM users) AS users,
+                    (SELECT COUNT(*) FROM documents) AS documents
+                """
+            ).fetchone()
+
+        return {
+            "users": row["users"],
+            "documents": row["documents"],
+        }

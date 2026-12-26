@@ -48,6 +48,15 @@ controlled local environment.
 - Protected user identity endpoint
 - Generic authentication error responses
 
+### Authorization
+
+- Ownership-based document access control
+- Role-based access control (RBAC)
+- Protected administrative endpoints
+- Server-assigned document ownership
+- Cross-account access prevention
+- Authorization regression tests
+
 ## Authentication API
 
 | Method | Endpoint | Description |
@@ -56,6 +65,20 @@ controlled local environment.
 | POST | /auth/login | Authenticate and issue a session token |
 | GET | /auth/me | Retrieve the authenticated user |
 | POST | /auth/logout | Revoke the current session |
+
+## Document API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /documents | Create an owned document |
+| GET | /documents | List owned documents |
+| GET | /documents/{document_id} | Retrieve an owned document |
+
+## Administration API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /admin/statistics | Retrieve administrative statistics |
 
 ### Quality Assurance
 

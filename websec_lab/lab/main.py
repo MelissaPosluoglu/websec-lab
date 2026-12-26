@@ -8,6 +8,9 @@ from fastapi.responses import JSONResponse
 from websec_lab.lab.auth_routes import router as auth_router
 from websec_lab.lab.database import SQLiteRepository
 
+from websec_lab.lab.document_routes import router as document_router
+from websec_lab.lab.admin_routes import router as admin_router
+
 
 def create_app(
     database_path: str | Path = "websec-lab.db",
@@ -49,6 +52,8 @@ def create_app(
         }
 
     app.include_router(auth_router)
+    app.include_router(document_router)
+    app.include_router(admin_router)
 
     return app
 

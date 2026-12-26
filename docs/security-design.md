@@ -49,6 +49,19 @@ equivalent authentication error responses.
 Request validation errors do not return sensitive
 input values to the client.
 
+## Authorization
+
+Document access is restricted to authenticated owners.
+Document ownership is assigned server-side based on
+the authenticated user identity.
+
+Administrative functions require the administrator role.
+Administrators do not automatically receive access to
+private documents belonging to other users.
+
+Unauthorized cross-account document access produces
+the same response as a nonexistent document.
+
 ## Current Limitations
 
 API-level authentication is implemented. Document-level
