@@ -1,28 +1,13 @@
-from collections.abc import Callable
-from dataclasses import dataclass
-
 from fastapi.testclient import TestClient
 
 from websec_lab.assessment.models import CheckStatus, Severity
 
-
-@dataclass(frozen=True)
-class Observation:
-    status: CheckStatus
-    evidence: str
-
-
-@dataclass(frozen=True)
-class CheckDefinition:
-    check_id: str
-    title: str
-    category: str
-    reference: str
-    endpoint: str
-    severity: Severity
-    recommendation: str
-    evaluate: Callable[[TestClient], Observation]
-
+from websec_lab.assessment.contracts import (
+    CheckDefinition,
+    Observation,
+)
+from websec_lab.assessment.header_checks import HEADER_CHECKS
+from websec_lab.assessment.access_checks import ACCESS_CHECKS
 
 def check_content_type_options(
     client: TestClient,
@@ -110,3 +95,6 @@ DEFAULT_CHECKS = (
         evaluate=check_authentication_required,
     ),
 )
+
+
+DEFAULT_CHECKS += HEADER_CHECKS + ACCESS_CHECKS

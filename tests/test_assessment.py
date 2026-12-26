@@ -19,7 +19,7 @@ from websec_lab.assessment.models import (
 def test_assessment_executes_default_checks():
     report = run_assessment()
 
-    assert len(report.results) == 2
+    assert len(report.results) == len(DEFAULT_CHECKS) == 8
 
     results = {
         result.check_id: result
@@ -97,3 +97,68 @@ def test_missing_endpoint_produces_error():
         report = run_checks(client, [DEFAULT_CHECKS[0]])
 
     assert report.results[0].status == CheckStatus.ERROR
+
+
+
+@pytest.mark.parametrize(
+    "check_id,headers,expected_status",
+    [
+        ("HDR-002", {}, CheckStatus.FAIL),
+        (
+            "HDR-002",
+            {"X-Frame-Options": "DENY"},
+            CheckStatus.PASS,
+        ),
+        (
+            "HDR-002",
+            {"Content-Security-Policy": "frame-ancestors 'none'"},
+            CheckStatus.PASS,
+        ),
+        ("HDR-003", {}, CheckStatus.FAIL),
+        (
+            "HDR-003",
+            {"Referrer-Policy": "no-referrer"},
+            CheckStatus.PASS,
+        ),
+    ],
+)
+def test_additional_header_checks(
+    check_id, headers, expected_status,
+):
+    app = FastAPI(docs_url=None)
+
+    @app.get("/docs")
+    def docs():
+        return HTMLResponse(
+            "<html>Test application</html>",
+            headers=headers,
+        )
+
+    check = next(
+        item
+        for item in DEFAULT_CHECKS
+        if item.check_id == check_id
+    )
+
+    with TestClient(app) as client:
+        report = run_checks(client, [check])
+
+    assert report.results[0].status == expected_status
+
+
+def test_access_checks_pass_on_reference_application():
+    report = run_assessment()
+
+    results = {
+        result.check_id: result.status
+        for result in report.results
+    }
+
+    for check_id in (
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTHZ-001",
+        "AUTHZ-002",
+    ):
+        assert results[check_id] == CheckStatus.PASS
