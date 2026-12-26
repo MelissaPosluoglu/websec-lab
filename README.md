@@ -34,13 +34,28 @@ controlled local environment.
 - Foreign key constraints
 - Owner-scoped document retrieval
 
-### Authentication Foundations
+### Authentication & Session Management
 
-- Argon2id password hashing
-- Password verification
+- Argon2id password hashing and verification
 - Separate credential storage
 - Validated user registration
 - Transactional account creation
+- Token-based authentication
+- Cryptographically secure session token generation
+- Hashed session token storage
+- Server-side session expiration
+- Session revocation
+- Protected user identity endpoint
+- Generic authentication error responses
+
+## Authentication API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /auth/register | Register a user account |
+| POST | /auth/login | Authenticate and issue a session token |
+| GET | /auth/me | Retrieve the authenticated user |
+| POST | /auth/logout | Revoke the current session |
 
 ### Quality Assurance
 

@@ -14,6 +14,11 @@ from uuid import uuid4
 
 from websec_lab.lab.models import UserRecord
 
+from unittest.mock import Mock
+
+from websec_lab.lab.auth import authenticate_user
+from websec_lab.lab.models import UserLogin
+
 
 PASSWORD = "synthetic-lab-passphrase"
 
@@ -107,3 +112,108 @@ def test_failed_credential_insert_rolls_back_user(repository):
         )
 
     repository.add_user(user)
+
+
+
+def test_authentication_accepts_valid_credentials(repository):
+    registered_user = register_user(
+        repository,
+        UserRegistration(
+            username="alice",
+            password=PASSWORD,
+        ),
+    )
+
+    authenticated_user = authenticate_user(
+        repository,
+        UserLogin(
+            username="alice",
+            password=PASSWORD,
+        ),
+    )
+
+    assert authenticated_user == registered_user
+
+
+def test_authentication_rejects_wrong_password(repository):
+    register_user(
+        repository,
+        UserRegistration(
+            username="alice",
+            password=PASSWORD,
+        ),
+    )
+
+    result = authenticate_user(
+        repository,
+        UserLogin(
+            username="alice",
+            password="incorrect-password",
+        ),
+    )
+
+    assert result is None
+
+
+def test_authentication_rejects_unknown_username(repository):
+    result = authenticate_user(
+        repository,
+        UserLogin(
+            username="unknown",
+            password=PASSWORD,
+        ),
+    )
+
+    assert result is None
+
+
+def test_authentication_rejects_user_without_credentials(
+    repository,
+):
+    user = UserRecord(
+        id=uuid4(),
+        username="alice",
+    )
+
+    repository.add_user(user)
+
+    result = authenticate_user(
+        repository,
+        UserLogin(
+            username="alice",
+            password=PASSWORD,
+        ),
+    )
+
+    assert result is None
+
+
+def test_unknown_user_still_triggers_password_verification(
+    repository,
+    monkeypatch,
+):
+    verifier = Mock(return_value=False)
+
+    monkeypatch.setattr(
+        "websec_lab.lab.auth.verify_password",
+        verifier,
+    )
+
+    result = authenticate_user(
+        repository,
+        UserLogin(
+            username="unknown",
+            password=PASSWORD,
+        ),
+    )
+
+    assert result is None
+    verifier.assert_called_once()
+
+
+def test_login_rejects_empty_password():
+    with pytest.raises(ValidationError):
+        UserLogin(
+            username="alice",
+            password="",
+        )

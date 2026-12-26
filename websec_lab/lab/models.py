@@ -70,3 +70,15 @@ class UserRegistration(BaseModel):
         min_length=15,
         max_length=128,
     )
+
+
+class UserLogin(BaseModel):
+    """Validated input for account authentication."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    username: Username
+    password: SecretStr = Field(
+        min_length=1,
+        max_length=128,
+    )

@@ -3,7 +3,12 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from uuid import uuid4
 
 from websec_lab.lab.database import SQLiteRepository
-from websec_lab.lab.models import UserRecord, UserRegistration
+from websec_lab.lab.models import (
+    UserRecord,
+    UserRegistration,
+    UserLogin,
+)
+from secrets import token_urlsafe
 
 password_hasher = PasswordHasher()
 
@@ -41,5 +46,32 @@ def register_user(
         user,
         password_hash,
     )
+
+    return user
+
+
+_DUMMY_PASSWORD_HASH = hash_password(token_urlsafe(32))
+
+
+def authenticate_user(
+    repository: SQLiteRepository,
+    data: UserLogin,
+) -> UserRecord | None:
+    """Authenticate a user without exposing failure details."""
+
+    credentials = repository.get_user_credentials(
+        data.username
+    )
+
+    password = data.password.get_secret_value()
+
+    if credentials is None:
+        verify_password(password, _DUMMY_PASSWORD_HASH)
+        return None
+
+    user, stored_hash = credentials
+
+    if not verify_password(password, stored_hash):
+        return None
 
     return user

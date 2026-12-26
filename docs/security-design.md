@@ -32,7 +32,32 @@ input data. Document retrieval is restricted by ownership.
 Automated tests cover password verification, registration,
 input validation, database integrity, and transaction rollback.
 
+## Session Management
+
+Session tokens are generated using cryptographically
+secure random values. Only SHA-256 token digests are
+persisted in the database.
+
+Sessions expire after 15 minutes and can be revoked
+server-side through the logout endpoint.
+
+## Authentication Responses
+
+Invalid credentials and unknown accounts produce
+equivalent authentication error responses.
+
+Request validation errors do not return sensitive
+input values to the client.
+
 ## Current Limitations
 
-API-level authentication, token management, authorization,
-and rate limiting have not yet been implemented.
+API-level authentication is implemented. Document-level
+authorization endpoints are still under development.
+
+Rate limiting, idle session timeouts, and automatic
+cleanup of expired sessions are not yet implemented.
+
+Registration responses may reveal existing usernames.
+
+The application is intended for isolated local testing
+and is not production-ready.

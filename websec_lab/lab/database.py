@@ -48,6 +48,18 @@ class SQLiteRepository:
                     REFERENCES users(id) ON DELETE CASCADE
                 );
 
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token_hash TEXT PRIMARY KEY NOT NULL,
+                    user_id TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL,
+                    FOREIGN KEY (user_id)
+                    REFERENCES user_credentials(user_id)
+                    ON DELETE CASCADE
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_sessions_user
+                ON sessions(user_id);
+
                 CREATE TABLE IF NOT EXISTS documents (
                     id TEXT PRIMARY KEY NOT NULL,
                     owner_id TEXT NOT NULL,
@@ -202,3 +214,59 @@ class SQLiteRepository:
         )
 
         return user, row["password_hash"]
+
+
+
+    def add_session(
+        self,
+        user_id: UUID,
+        token_hash: str,
+        expires_at: int,
+    ) -> None:
+        """Store an authenticated session."""
+
+        with self._connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO sessions
+                (token_hash, user_id, expires_at)
+                VALUES (?, ?, ?)
+                """,
+                (token_hash, str(user_id), expires_at),
+            )
+
+    def get_session_user(
+        self,
+        token_hash: str,
+        now: int,
+    ) -> UserRecord | None:
+        """Retrieve the user of a valid session."""
+
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT users.id, users.username, users.role
+                FROM sessions
+                INNER JOIN users
+                    ON sessions.user_id = users.id
+                WHERE sessions.token_hash = ?
+                    AND sessions.expires_at > ?
+                """,
+                (token_hash, now),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return UserRecord.model_validate(dict(row))
+
+    def revoke_session(self, token_hash: str) -> bool:
+        """Remove an authenticated session."""
+
+        with self._connection() as connection:
+            cursor = connection.execute(
+                "DELETE FROM sessions WHERE token_hash = ?",
+                (token_hash,),
+            )
+
+            return cursor.rowcount == 1
