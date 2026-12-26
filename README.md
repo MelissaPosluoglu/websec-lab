@@ -68,6 +68,15 @@ controlled local environment.
 - Isolated assessment environments
 - Detection of security check execution errors
 
+### Security Hardening
+
+- Centralized HTTP security header middleware
+- Content type protection
+- Clickjacking protection
+- Explicit referrer policy
+- Automated security regression tests
+- Baseline and post-remediation assessments
+
 ## Authentication API
 
 | Method | Endpoint | Description |

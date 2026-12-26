@@ -62,6 +62,17 @@ private documents belonging to other users.
 Unauthorized cross-account document access produces
 the same response as a nonexistent document.
 
+## HTTP Security Headers
+
+A centralized middleware applies the lab's security
+header policy to HTTP responses.
+
+The implemented controls include content type protection,
+framing restrictions, and an explicit referrer policy.
+
+Baseline and retest reports document the verification
+of these security countermeasures.
+
 ## Current Limitations
 
 API-level authentication is implemented. Document-level

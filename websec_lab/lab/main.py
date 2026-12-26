@@ -10,6 +10,7 @@ from websec_lab.lab.database import SQLiteRepository
 
 from websec_lab.lab.document_routes import router as document_router
 from websec_lab.lab.admin_routes import router as admin_router
+from websec_lab.lab.security_headers import add_security_headers
 
 
 def create_app(
@@ -32,6 +33,7 @@ def create_app(
     )
 
     app.state.repository = repository
+    app.middleware("http")(add_security_headers)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
