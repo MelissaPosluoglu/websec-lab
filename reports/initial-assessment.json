@@ -1,0 +1,28 @@
+{
+  "target": "Isolated websec-lab application",
+  "generated_at": "2026-12-26T17:42:00.688004Z",
+  "results": [
+    {
+      "check_id": "HDR-001",
+      "title": "Missing Content Type Protection",
+      "category": "Security Misconfiguration",
+      "reference": "OWASP A02:2025",
+      "endpoint": "GET /docs",
+      "status": "fail",
+      "severity": "low",
+      "evidence": "Expected X-Content-Type-Options: nosniff was missing or incorrectly configured.",
+      "recommendation": "Configure correct Content-Type values and add the X-Content-Type-Options: nosniff header."
+    },
+    {
+      "check_id": "AUTH-001",
+      "title": "Missing Authentication Enforcement",
+      "category": "Authentication Failures",
+      "reference": "OWASP A07:2025",
+      "endpoint": "GET /auth/me",
+      "status": "pass",
+      "severity": null,
+      "evidence": "Unauthenticated request was rejected with HTTP 401.",
+      "recommendation": "Require a valid authenticated session before returning user identity information."
+    }
+  ]
+}

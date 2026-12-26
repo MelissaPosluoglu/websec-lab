@@ -57,6 +57,17 @@ controlled local environment.
 - Cross-account access prevention
 - Authorization regression tests
 
+### Security Assessment Engine
+
+- Modular security check architecture
+- Automated HTTP-based security assessments
+- OWASP security risk mapping
+- Severity classification
+- Evidence and remediation recommendations
+- Structured JSON assessment reports
+- Isolated assessment environments
+- Detection of security check execution errors
+
 ## Authentication API
 
 | Method | Endpoint | Description |
@@ -125,6 +136,21 @@ http://127.0.0.1:8000/docs
 ```bash
 python -m pytest -v
 ```
+
+
+## Run Security Assessment
+
+```bash
+python -m websec_lab.assessment
+```
+
+The assessment engine creates an isolated application
+instance with a temporary database and produces a
+structured JSON report.
+
+An example assessment report is available in
+[reports/initial-assessment.json](reports/initial-assessment.json).
+
 
 ## Security and Ethical Use
 
