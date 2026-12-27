@@ -158,6 +158,37 @@ http://127.0.0.1:8000/docs
 python -m pytest -v
 ```
 
+### Run with Docker
+
+The application can also be started using Docker Compose.
+
+Requirements:
+
+- Docker Engine 28.0.0 or newer (current stable release recommended)
+- Docker Compose
+- Linux container support
+
+```bash
+docker compose up --build -d
+```
+
+| Service | URL |
+|---|---|
+| Security Lab API | http://127.0.0.1:8000/docs |
+| Assessment Dashboard | http://127.0.0.1:8001 |
+
+Both containers run as non-root users with read-only root
+filesystems, dropped Linux capabilities and loopback-only
+published ports.
+
+Lab data is temporary and is discarded when the lab
+container is stopped.
+
+```bash
+docker compose down
+```
+
+[Container Deployment and Security Validation](docs/container-deployment.md)
 
 ## Run Security Assessment
 
