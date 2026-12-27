@@ -23,7 +23,7 @@ def create_dashboard(
 
     dashboard = FastAPI(
         title="websec-lab Assessment Dashboard",
-        version="0.1.0",
+        version="1.0.0",
         description=(
             "Read-only visualization of local security "
             "assessment and remediation results."

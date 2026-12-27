@@ -26,8 +26,11 @@ new security checks.
 In the repository settings, under Pages, set the build and deployment
 source to GitHub Actions. The Public Dashboard Demo workflow runs tests,
 generates the static output and deploys only `build/public-demo` from
-`main`. The expected URL after a successful deployment is
+`main`. The public demo was successfully deployed on 27 December 2026:
 https://melissaposluoglu.github.io/websec-lab/.
+All five dashboard views and the report preview were verified in a browser.
+The [initial deployment run](https://github.com/MelissaPosluoglu/websec-lab/actions/runs/52120445632)
+records the successful build and deployment.
 
 ## Publication boundary
 
