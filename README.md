@@ -225,6 +225,36 @@ The dashboard uses recorded assessment reports as its data
 source. It does not initiate scans or modify the test
 application.
 
+
+## Independent Security Assessment
+
+The automated assessment engine is complemented by
+a tool-assisted passive security assessment using ZAP.
+
+- Dedicated local assessment context
+- Manual HTTP traffic exploration
+- Passive security analysis
+- Scope-based alert triage
+- Verification of expected HTTP response behavior
+
+### ZAP Assessment Results
+
+| Metric | Result |
+|--------|--------|
+| Evaluated request paths | 6 |
+| Expected HTTP behavior | 6/6 |
+| In-scope ZAP alerts | 0 |
+
+Results are limited to the captured unauthenticated
+HTTP traffic and the applied passive scan rules.
+
+### Assessment Artifacts
+
+- [ZAP Assessment Methodology](docs/zap-assessment.md)
+- [Original ZAP Report](reports/zap-passive-assessment.html)
+
+
+
 ## Security and Ethical Use
 
 This project is intended exclusively for educational purposes
