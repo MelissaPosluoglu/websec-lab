@@ -253,6 +253,20 @@ HTTP traffic and the applied passive scan rules.
 - [ZAP Assessment Methodology](docs/zap-assessment.md)
 - [Original ZAP Report](reports/zap-passive-assessment.html)
 
+### Manual Security Validation — Burp Suite
+
+Manual API security testing was conducted using Burp Suite
+Community Edition within the isolated local lab.
+
+- 11 manual security test cases completed
+- 11 passed, 0 failed
+- Authentication and session management validation
+- Object-level and function-level authorization testing
+- Mass assignment and input validation testing
+- HTTP security header verification
+
+[View the manual security assessment](docs/burp-assessment.md)
+
 
 
 ## Security and Ethical Use
