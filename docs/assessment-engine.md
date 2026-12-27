@@ -21,6 +21,34 @@ Each assessment uses a temporary SQLite database and
 an in-process HTTP test client. External targets are
 not supported.
 
+## Assessment Comparison and Reporting
+
+The comparison engine matches baseline and retest results
+using unique security check identifiers.
+
+Before comparing assessments, it validates target identity,
+chronological order, check catalog consistency, and
+check metadata.
+
+### Comparison Outcomes
+
+- RESOLVED: A previously failed check now passes.
+- PERSISTENT: A previously failed check still fails.
+- REGRESSION: A previously passed check now fails.
+- UNCHANGED: A previously passed check still passes.
+- INCONCLUSIVE: A reliable comparison is not possible.
+
+### Report Formats
+
+The reporting module generates two complementary artifacts:
+
+- JSON for structured analysis and visualization.
+- Markdown for human-readable security reporting.
+
+Reports include assessment results, severity classifications,
+observed evidence, remediation recommendations,
+and assessment limitations.
+
 ## Limitations
 
 Severity levels are context-dependent classifications,

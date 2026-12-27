@@ -1,0 +1,217 @@
+{
+  "target": "Isolated websec-lab application",
+  "baseline_at": "2026-12-26T20:48:25.599737Z",
+  "retest_at": "2026-12-26T20:50:54.388172Z",
+  "summary": {
+    "total_checks": 8,
+    "baseline_findings": 3,
+    "retest_findings": 0,
+    "resolved": 3,
+    "persistent": 0,
+    "regressions": 0,
+    "unchanged": 5,
+    "inconclusive": 0
+  },
+  "checks": [
+    {
+      "before": {
+        "check_id": "HDR-001",
+        "title": "Missing Content Type Protection",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "fail",
+        "severity": "low",
+        "evidence": "Expected X-Content-Type-Options: nosniff was missing or incorrectly configured.",
+        "recommendation": "Configure correct Content-Type values and add the X-Content-Type-Options: nosniff header."
+      },
+      "after": {
+        "check_id": "HDR-001",
+        "title": "Missing Content Type Protection",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "pass",
+        "severity": null,
+        "evidence": "X-Content-Type-Options is set to nosniff.",
+        "recommendation": "Configure correct Content-Type values and add the X-Content-Type-Options: nosniff header."
+      },
+      "outcome": "resolved"
+    },
+    {
+      "before": {
+        "check_id": "AUTH-001",
+        "title": "Missing Authentication Enforcement",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "GET /auth/me",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Unauthenticated request was rejected with HTTP 401.",
+        "recommendation": "Require a valid authenticated session before returning user identity information."
+      },
+      "after": {
+        "check_id": "AUTH-001",
+        "title": "Missing Authentication Enforcement",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "GET /auth/me",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Unauthenticated request was rejected with HTTP 401.",
+        "recommendation": "Require a valid authenticated session before returning user identity information."
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "before": {
+        "check_id": "HDR-002",
+        "title": "Clickjacking Protection",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "fail",
+        "severity": "low",
+        "evidence": "Expected framing protection was not found.",
+        "recommendation": "Configure a restrictive frame-ancestors CSP directive or an appropriate X-Frame-Options header."
+      },
+      "after": {
+        "check_id": "HDR-002",
+        "title": "Clickjacking Protection",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Restrictive CSP frame-ancestors policy found.",
+        "recommendation": "Configure a restrictive frame-ancestors CSP directive or an appropriate X-Frame-Options header."
+      },
+      "outcome": "resolved"
+    },
+    {
+      "before": {
+        "check_id": "HDR-003",
+        "title": "Referrer Policy",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "fail",
+        "severity": "info",
+        "evidence": "No accepted explicit referrer policy was found.",
+        "recommendation": "Configure an explicit restrictive Referrer-Policy."
+      },
+      "after": {
+        "check_id": "HDR-003",
+        "title": "Referrer Policy",
+        "category": "Security Misconfiguration",
+        "reference": "OWASP A02:2025",
+        "endpoint": "GET /docs",
+        "status": "pass",
+        "severity": null,
+        "evidence": "An accepted explicit referrer policy was found.",
+        "recommendation": "Configure an explicit restrictive Referrer-Policy."
+      },
+      "outcome": "resolved"
+    },
+    {
+      "before": {
+        "check_id": "AUTH-002",
+        "title": "Session Revocation",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "POST /auth/logout",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Previously issued session was rejected after logout.",
+        "recommendation": "Invalidate session tokens server-side after logout."
+      },
+      "after": {
+        "check_id": "AUTH-002",
+        "title": "Session Revocation",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "POST /auth/logout",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Previously issued session was rejected after logout.",
+        "recommendation": "Invalidate session tokens server-side after logout."
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "before": {
+        "check_id": "AUTH-003",
+        "title": "Login Error Consistency",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "POST /auth/login",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Invalid login responses are equivalent.",
+        "recommendation": "Return equivalent responses for invalid credentials and unknown accounts."
+      },
+      "after": {
+        "check_id": "AUTH-003",
+        "title": "Login Error Consistency",
+        "category": "Authentication Failures",
+        "reference": "OWASP A07:2025",
+        "endpoint": "POST /auth/login",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Invalid login responses are equivalent.",
+        "recommendation": "Return equivalent responses for invalid credentials and unknown accounts."
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "before": {
+        "check_id": "AUTHZ-001",
+        "title": "Object-Level Authorization",
+        "category": "Broken Object Level Authorization",
+        "reference": "OWASP API1:2023",
+        "endpoint": "GET /documents/{document_id}",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Cross-account document access was rejected.",
+        "recommendation": "Enforce document ownership for each resource access."
+      },
+      "after": {
+        "check_id": "AUTHZ-001",
+        "title": "Object-Level Authorization",
+        "category": "Broken Object Level Authorization",
+        "reference": "OWASP API1:2023",
+        "endpoint": "GET /documents/{document_id}",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Cross-account document access was rejected.",
+        "recommendation": "Enforce document ownership for each resource access."
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "before": {
+        "check_id": "AUTHZ-002",
+        "title": "Function-Level Authorization",
+        "category": "Broken Function Level Authorization",
+        "reference": "OWASP API5:2023",
+        "endpoint": "GET /admin/statistics",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Administrative access by a regular user was rejected.",
+        "recommendation": "Enforce administrator role requirements server-side."
+      },
+      "after": {
+        "check_id": "AUTHZ-002",
+        "title": "Function-Level Authorization",
+        "category": "Broken Function Level Authorization",
+        "reference": "OWASP API5:2023",
+        "endpoint": "GET /admin/statistics",
+        "status": "pass",
+        "severity": null,
+        "evidence": "Administrative access by a regular user was rejected.",
+        "recommendation": "Enforce administrator role requirements server-side."
+      },
+      "outcome": "unchanged"
+    }
+  ]
+}

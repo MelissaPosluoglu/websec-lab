@@ -67,6 +67,10 @@ controlled local environment.
 - Structured JSON assessment reports
 - Isolated assessment environments
 - Detection of security check execution errors
+- Automated baseline and retest comparison
+- Remediation effectiveness evaluation
+- Security regression detection
+- Automated Markdown and JSON reporting
 
 ### Security Hardening
 
@@ -100,7 +104,7 @@ controlled local environment.
 |--------|----------|-------------|
 | GET | /admin/statistics | Retrieve administrative statistics |
 
-### Quality Assurance
+## Quality Assurance
 
 - Automated unit and integration tests
 - Security-related input validation tests
@@ -161,6 +165,39 @@ An example assessment report is available in
 [reports/initial-assessment.json](reports/initial-assessment.json).
 
 
+## Assessment Reporting
+
+The reporting module compares baseline and post-remediation
+assessments to evaluate the effectiveness of implemented
+security countermeasures.
+
+### Generate Reports
+
+```bash
+python -m websec_lab.assessment.reporting
+```
+
+### Assessment Results
+
+| Metric | Baseline | Retest |
+|--------|----------|--------|
+| Security checks | 8 | 8 |
+| Passed checks | 5 | 8 |
+| Findings | 3 | 0 |
+
+All three baseline findings were resolved within the
+evaluated assessment scope. No regressions were detected.
+
+### Assessment Artifacts
+
+- [Baseline assessment](reports/baseline-assessment.json)
+- [Post-remediation assessment](reports/retest-assessment.json)
+- [Structured comparison](reports/comparison.json)
+- [Security assessment report](reports/security-assessment.md)
+
+The reported results apply exclusively to the implemented
+security checks and do not imply complete application security.
+
 ## Security and Ethical Use
 
 This project is intended exclusively for educational purposes
@@ -172,6 +209,9 @@ test application and synthetic data.
 
 ## Development Status
 
-The project is under active development. Security assessment
-modules, vulnerability scenarios, reporting capabilities,
-and remediation tests will be added incrementally.
+The core application, security assessment engine, remediation
+validation, and automated reporting pipeline are implemented.
+
+Further development focuses on interactive visualization,
+additional security assessment scenarios, integration with
+external security testing tools, and deployment automation.
