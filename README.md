@@ -7,6 +7,8 @@ project focused on systematic vulnerability assessment,
 security testing, and remediation validation within a
 controlled local environment.
 
+[![Continuous Integration](https://github.com/MelissaPosluoglu/websec-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/MelissaPosluoglu/websec-lab/actions/workflows/ci.yml)
+
 ## Project Objectives
 
 - Develop an isolated web application security lab.
@@ -109,6 +111,12 @@ controlled local environment.
 - Automated unit and integration tests
 - Security-related input validation tests
 - Database integrity and transaction tests
+- Dashboard API and static asset integration tests
+- GitHub Actions continuous integration
+- Cross-platform testing on Ubuntu and Windows
+- Automated dependency consistency checks
+- Least-privilege CI workflow permissions
+- Commit-pinned GitHub Actions dependencies
 
 ## Technology Stack
 
@@ -266,7 +274,6 @@ Community Edition within the isolated local lab.
 - HTTP security header verification
 
 [View the manual security assessment](docs/burp-assessment.md)
-
 
 
 ## Security and Ethical Use

@@ -166,3 +166,37 @@ def test_dashboard_rejects_incompatible_reports(
     response = client.get("/api/assessment")
 
     assert response.status_code == 503
+
+
+
+
+def test_dashboard_serves_index(reports_directory):
+    client = TestClient(create_dashboard(reports_directory))
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "websec-lab" in response.text
+    assert "/static/dashboard.css" in response.text
+    assert "/static/dashboard.js" in response.text
+
+
+def test_dashboard_serves_stylesheet(reports_directory):
+    client = TestClient(create_dashboard(reports_directory))
+
+    response = client.get("/static/dashboard.css")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/css")
+    assert ":root" in response.text
+
+
+def test_dashboard_serves_javascript(reports_directory):
+    client = TestClient(create_dashboard(reports_directory))
+
+    response = client.get("/static/dashboard.js")
+
+    assert response.status_code == 200
+    assert "javascript" in response.headers["content-type"]
+    assert "/api/assessment" in response.text
