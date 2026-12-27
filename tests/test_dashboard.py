@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timezone
 
 import pytest
@@ -10,6 +11,7 @@ from websec_lab.assessment.models import (
     Severity,
 )
 from websec_lab.dashboard.main import create_dashboard
+from websec_lab.dashboard.public_demo import build_public_demo
 
 
 @pytest.fixture
@@ -200,3 +202,50 @@ def test_dashboard_serves_javascript(reports_directory):
     assert response.status_code == 200
     assert "javascript" in response.headers["content-type"]
     assert "/api/assessment" in response.text
+
+
+def test_public_demo_contains_only_static_assets(reports_directory, tmp_path):
+    output = build_public_demo(reports_directory, tmp_path / "public-demo")
+    files = {
+        path.relative_to(output).as_posix()
+        for path in output.rglob("*")
+        if path.is_file()
+    }
+    assert files == {
+        "index.html",
+        "static/dashboard.css",
+        "static/dashboard.js",
+        "data/assessment.json",
+        "data/security-assessment.md",
+        ".nojekyll",
+    }
+    index = (output / "index.html").read_text(encoding="utf-8")
+    assert 'data-mode="public"' in index
+    assert 'href="./static/dashboard.css"' in index
+    assert 'src="./static/dashboard.js"' in index
+    assert 'href="./data/security-assessment.md"' in index
+    assert 'href="/docs"' not in index
+    assert "Public demo: recorded results" in index
+
+
+def test_public_demo_matches_dashboard_reports(reports_directory, tmp_path):
+    client = TestClient(create_dashboard(reports_directory))
+    output = build_public_demo(reports_directory, tmp_path / "public-demo")
+
+    exported = json.loads(
+        (output / "data/assessment.json").read_text(encoding="utf-8")
+    )
+    assert exported == client.get("/api/assessment").json()
+    assert (
+        output / "data/security-assessment.md"
+    ).read_text(encoding="utf-8") == client.get("/api/report").text
+
+
+def test_public_demo_rejects_unexpected_output(reports_directory, tmp_path):
+    output = build_public_demo(reports_directory, tmp_path / "public-demo")
+    assert build_public_demo(reports_directory, output) == output
+    unexpected = output / "private.db"
+    unexpected.write_text("synthetic marker", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unexpected public demo output"):
+        build_public_demo(reports_directory, output)
+    assert unexpected.exists()

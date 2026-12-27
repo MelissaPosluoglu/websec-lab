@@ -1,6 +1,11 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const publicDemo = document.documentElement.dataset.mode === "public";
+const source = {
+  assessment: publicDemo ? "./data/assessment.json" : "/api/assessment",
+  report: publicDemo ? "./data/security-assessment.md" : "/api/report"
+};
 const pages = {
   overview: "Overview",
   findings: "Findings",
@@ -378,10 +383,12 @@ function remediation(root, data) {
 }
 async function reports(root, data, viewToken) {
   heading(root, "Assessment reports", "Export the recorded findings and remediation comparison.", data);
-  const section = panel("Security assessment report", "Generated from the current baseline and retest reports");
-  const json = link("↓ Download comparison JSON", "/api/assessment", "button secondary");
+  const section = panel("Security assessment report", "Generated from the recorded baseline and retest reports");
+  const json = link("↓ Download comparison JSON", source.assessment, "button secondary");
   json.download = "comparison.json";
-  section.append(el("div", "report-actions", link("↓ Download Markdown", "/api/report", "button primary"), json));
+  const markdown = link("↓ Download Markdown", source.report, "button primary");
+  markdown.download = "security-assessment.md";
+  section.append(el("div", "report-actions", markdown, json));
   const metadata = el("dl", "scope-data",
     el("div", "", el("dt", "", "Baseline recorded (local time)"), el("dd", "", dateTime(data.baseline_at))),
     el("div", "", el("dt", "", "Retest recorded (local time)"), el("dd", "", dateTime(data.retest_at))));
@@ -389,7 +396,7 @@ async function reports(root, data, viewToken) {
   section.append(metadata, preview);
   root.append(section);
   try {
-    const response = await fetch("/api/report", { cache: "no-store" });
+    const response = await fetch(source.report, { cache: "no-store" });
     if (!response.ok) throw new Error("Report unavailable");
     const text = await response.text();
     if (viewToken === viewNumber) preview.textContent = text;
@@ -449,7 +456,7 @@ async function loadAssessment() {
   if ($("detail").open) $("detail").close();
   setConnection("", "Loading reports");
   try {
-    const response = await fetch("/api/assessment", { cache: "no-store" });
+    const response = await fetch(source.assessment, { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     if (!data.summary || !Array.isArray(data.checks) || !data.checks.length) throw new Error("Invalid assessment");
@@ -458,7 +465,7 @@ async function loadAssessment() {
     updateIndex(data);
     $("state").hidden = true;
     $("content").hidden = false;
-    setConnection("ready", "Local lab");
+    setConnection("ready", publicDemo ? "Public demo" : "Local lab");
     renderPage();
   } catch {
     if (request !== requestNumber) return;
@@ -467,7 +474,9 @@ async function loadAssessment() {
     $("content").hidden = true;
     $("state").hidden = false;
     $("state").className = "state error";
-    $("state").textContent = "Assessment data is unavailable. Check that the baseline and retest JSON reports exist and are compatible, then select Refresh data.";
+    $("state").textContent = publicDemo
+      ? "The published assessment data could not be loaded. Select Refresh data to retry."
+      : "Assessment data is unavailable. Check that the baseline and retest JSON reports exist and are compatible, then select Refresh data.";
     setConnection("error", "Reports unavailable");
   } finally {
     if (request === requestNumber) $("refresh").disabled = false;
