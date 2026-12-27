@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>websec-lab — Security assessment</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="websec-lab overview">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>websec-lab</span>
+    </a>
+    <div class="masthead-label">Web application security assessment</div>
+    <div class="toolbar">
+      <span id="connection" class="connection" role="status"><i></i><span>Loading reports</span></span>
+      <button id="refresh" class="refresh-button" type="button" aria-label="Refresh data" title="Refresh data">↻</button>
+      <a class="button primary export-button" href="/api/report">↓ <span>Export report</span></a>
+    </div>
+  </header>
+  <div class="dossier-shell">
+    <aside class="dossier-index" aria-label="Assessment index">
+      <h2 class="index-heading">Assessment index</h2>
+      <nav id="navigation" aria-label="Assessment navigation">
+        <a href="#overview" data-page="overview"><span>Overview</span><span class="index-extra" id="index-overview" hidden></span></a>
+        <a href="#findings" data-page="findings"><span>Findings</span><span class="index-extra" id="index-findings" hidden></span></a>
+        <a href="#remediation" data-page="remediation"><span>Remediation</span><span class="index-extra" id="index-remediation" hidden></span></a>
+        <a href="#results" data-page="results"><span>Assessment results</span><span class="index-extra" id="index-results" hidden></span></a>
+        <a href="#reports" data-page="reports"><span>Reports</span><span class="index-extra">Markdown / JSON</span></a>
+      </nav>
+      <a class="index-api" href="/docs">API documentation ↗</a>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div id="state" class="state" role="status" aria-live="polite">Loading baseline and retest reports…</div>
+      <div id="content" hidden></div>
+      <footer><span>Scope: isolated local application. Severity is project-defined, not a CVSS score.</span></footer>
+    </main>
+  </div>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Check details</p><h2 id="detail-title"></h2></div>
+      <button id="close-detail" class="button secondary" type="button" aria-label="Close details">✕</button>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>

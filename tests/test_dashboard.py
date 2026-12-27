@@ -1,0 +1,168 @@
+from datetime import datetime, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from websec_lab.assessment.models import (
+    AssessmentReport,
+    CheckResult,
+    CheckStatus,
+    Severity,
+)
+from websec_lab.dashboard.main import create_dashboard
+
+
+@pytest.fixture
+def reports_directory(tmp_path):
+
+    baseline = AssessmentReport(
+        target="Synthetic test application",
+        generated_at=datetime(
+            2026, 1, 1, tzinfo=timezone.utc
+        ),
+        results=[
+            CheckResult(
+                check_id="TEST-001",
+                title="Security Header Check",
+                category="Security Misconfiguration",
+                reference="Test reference",
+                endpoint="GET /health",
+                status=CheckStatus.FAIL,
+                severity=Severity.LOW,
+                evidence="Required header is missing.",
+                recommendation="Configure the required header.",
+            )
+        ],
+    )
+
+    retest = baseline.model_copy(deep=True)
+
+    retest.generated_at = datetime(
+        2026, 1, 2, tzinfo=timezone.utc
+    )
+
+    retest.results[0].status = CheckStatus.PASS
+    retest.results[0].severity = None
+    retest.results[0].evidence = "Required header is present."
+
+    (tmp_path / "baseline-assessment.json").write_text(
+        baseline.model_dump_json(),
+        encoding="utf-8",
+    )
+
+    (tmp_path / "retest-assessment.json").write_text(
+        retest.model_dump_json(),
+        encoding="utf-8",
+    )
+
+    return tmp_path
+
+
+def test_dashboard_health(reports_directory):
+
+    client = TestClient(
+        create_dashboard(reports_directory)
+    )
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_dashboard_returns_assessment(reports_directory):
+
+    client = TestClient(
+        create_dashboard(reports_directory)
+    )
+
+    response = client.get("/api/assessment")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["summary"]["total_checks"] == 1
+    assert data["summary"]["baseline_findings"] == 1
+    assert data["summary"]["retest_findings"] == 0
+    assert data["summary"]["resolved"] == 1
+    assert data["checks"][0]["outcome"] == "resolved"
+
+
+def test_dashboard_exports_markdown_report(
+    reports_directory,
+):
+
+    client = TestClient(
+        create_dashboard(reports_directory)
+    )
+
+    response = client.get("/api/report")
+
+    assert response.status_code == 200
+
+    assert response.headers["content-type"].startswith(
+        "text/markdown"
+    )
+
+    assert "attachment" in response.headers[
+        "content-disposition"
+    ]
+
+    assert "Resolved findings: 1" in response.text
+    assert "TEST-001" in response.text
+
+
+def test_dashboard_handles_missing_reports(tmp_path):
+
+    client = TestClient(
+        create_dashboard(tmp_path)
+    )
+
+    response = client.get("/api/assessment")
+
+    assert response.status_code == 503
+
+
+def test_dashboard_handles_invalid_reports(
+    reports_directory,
+):
+
+    (reports_directory / "baseline-assessment.json").write_text(
+        "invalid JSON",
+        encoding="utf-8",
+    )
+
+    client = TestClient(
+        create_dashboard(reports_directory)
+    )
+
+    response = client.get("/api/assessment")
+
+    assert response.status_code == 503
+
+
+def test_dashboard_rejects_incompatible_reports(
+    reports_directory,
+):
+
+    path = reports_directory / "retest-assessment.json"
+
+    retest = AssessmentReport.model_validate_json(
+        path.read_text(encoding="utf-8")
+    )
+
+    retest.target = "Different application"
+
+    path.write_text(
+        retest.model_dump_json(),
+        encoding="utf-8",
+    )
+
+    client = TestClient(
+        create_dashboard(reports_directory)
+    )
+
+    response = client.get("/api/assessment")
+
+    assert response.status_code == 503

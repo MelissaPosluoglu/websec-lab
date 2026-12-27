@@ -26,3 +26,10 @@ include = ["websec_lab*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"websec_lab.dashboard" = [
+    "static/*.html",
+    "static/*.css",
+    "static/*.js",
+]

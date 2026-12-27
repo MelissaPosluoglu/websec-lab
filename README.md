@@ -198,6 +198,33 @@ evaluated assessment scope. No regressions were detected.
 The reported results apply exclusively to the implemented
 security checks and do not imply complete application security.
 
+## Interactive Assessment Dashboard
+
+The project includes a read-only dashboard for exploring
+security assessment results and remediation evidence.
+
+### Launch the Dashboard
+
+```bash
+python -m uvicorn websec_lab.dashboard.main:app --host 127.0.0.1 --port 8001
+```
+
+Open http://127.0.0.1:8001 in a web browser.
+
+### Dashboard Features
+
+- Interactive baseline and retest comparison
+- Finding severity distribution
+- Searchable and filterable finding dossier
+- Detailed security evidence inspection
+- Remediation outcome tracking
+- Assessment result catalog
+- JSON and Markdown report exports
+
+The dashboard uses recorded assessment reports as its data
+source. It does not initiate scans or modify the test
+application.
+
 ## Security and Ethical Use
 
 This project is intended exclusively for educational purposes
